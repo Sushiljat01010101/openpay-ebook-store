@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The UPI-First Digital Creator Playbook — ₹199 E-Book Store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
+  <!-- OpenPay Checkout SDK -->
+  <script src="https://openwa-pay.onrender.com/sdk/checkout.js"></script>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-alt: #f3f1ec;
+      --ink: #141413;
+      --muted: #5c5b57;
+      --border: #e5e2da;
+      --primary: #1a56db;
+      --primary-dark: #1342b0;
+      --accent: #0f9d58;
+      --accent-soft: #e6f6ed;
+      --warn-soft: #fff6e5;
+      --warn-ink: #8a5300;
+      --danger-soft: #fdecec;
+      --danger-ink: #a61b1b;
+      --shadow: 0 20px 50px rgba(20, 20, 19, 0.08);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at top right, #eef3ff 0%, var(--bg) 42%);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(250, 249, 246, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #1a56db, #0f9d58);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .nav-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: #0b6e3d;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero {
+      padding: 48px 0 64px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding: 28px 0 48px;
+      }
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #eef3ff;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 56ch;
+    }
+
+    /* 3D E-Book Showcase Card */
+    .book-showcase {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(20, 20, 19, 0.04);
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 560px) {
+      .book-showcase {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .book-cover {
+      width: 148px;
+      min-width: 148px;
+      height: 204px;
+      border-radius: 10px 14px 14px 10px;
+      background: linear-gradient(155deg, #102a5c 0%, #1a56db 58%, #0f9d58 100%);
+      color: #fff;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      box-shadow: -8px 12px 24px rgba(16, 42, 92, 0.25);
+      border-left: 6px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .book-cover small {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      opacity: 0.85;
+      font-weight: 700;
+    }
+
+    .book-cover h3 {
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.08rem;
+      line-height: 1.22;
+    }
+
+    .book-cover .edition {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 4px 8px;
+      border-radius: 6px;
+      align-self: flex-start;
+      font-weight: 600;
+    }
+
+    .book-meta h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .book-meta p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+
+    .specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .spec-chip {
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      padding: 5px 10px;
+      border-radius: 8px;
+      color: var(--ink);
+    }
+
+    .chapters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .chapters h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .chapter-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .chapter-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .chapter-list li strong {
+      color: var(--ink);
+    }
+
+    .check-icon {
+      color: var(--accent);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Checkout Card */
+    .checkout-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 90px;
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .price-main {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .price-now {
+      font-size: 2.3rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .price-mrp {
+      font-size: 1rem;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .discount-badge {
+      background: var(--accent-soft);
+      color: #0b6e3d;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .cart-summary {
+      background: var(--surface-alt);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+
+    .cart-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .cart-line:last-child {
+      margin-bottom: 0;
+      padding-top: 8px;
+      border-top: 1px dashed #d5d0c5;
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      background: #fff;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(26, 86, 219, 0.12);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.12s, background 0.15s, opacity 0.15s;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-upi {
+      background: var(--primary);
+      color: #fff;
+      margin-top: 6px;
+      box-shadow: 0 8px 20px rgba(26, 86, 219, 0.25);
+    }
+
+    .btn-upi:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .status-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    .status-banner.info {
+      background: #eef3ff;
+      color: #16409e;
+    }
+
+    .status-banner.error {
+      background: var(--danger-soft);
+      color: var(--danger-ink);
+    }
+
+    .status-banner.success {
+      background: var(--accent-soft);
+      color: #0b6e3d;
+    }
+
+    /* PDF Unlock Box */
+    .download-vault {
+      margin-top: 20px;
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      background: #fcfcfa;
+      transition: all 0.25s ease;
+    }
+
+    .download-vault.unlocked {
+      border-style: solid;
+      border-color: #7ad3a3;
+      background: var(--accent-soft);
+    }
+
+    .vault-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .vault-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vault-state {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn-ink);
+    }
+
+    .download-vault.unlocked .vault-state {
+      background: #0f9d58;
+      color: #fff;
+    }
+
+    .vault-desc {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .btn-download-locked {
+      background: #e9e6de;
+      color: #78746b;
+      cursor: not-allowed;
+    }
+
+    .btn-download-unlocked {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(15, 157, 88, 0.25);
+    }
+
+    .btn-download-unlocked:hover {
+      background: #0c8549;
+    }
+
+    .trust-row {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .order-receipt {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #0b6e3d;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+
+    .reset-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 10px;
+      display: inline-block;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <span class="brand-badge">E</span>
+        <span>CreatorPress Store</span>
+      </div>
+      <div class="nav-pill">
+        <span>●</span> Instant UPI Delivery
+      </div>
+    </div>
+  </header>
+
+  <main class="container hero">
+    <!-- Left Column: Product Details -->
+    <section>
+      <div class="tag">2026 Edition · Digital PDF E-Book</div>
+      <h1>The UPI-First Digital Creator Playbook</h1>
+      <p class="lead">
+        Learn how Indian solo creators design, price, and sell high-margin digital products with frictionless UPI checkout and automated instant delivery.
+      </p>
+
+      <div class="book-showcase">
+        <div class="book-cover">
+          <small>CreatorPress</small>
+          <h3>The UPI-First Digital Creator Playbook</h3>
+          <span class="edition">PDF · 84 Pages</span>
+        </div>
+        <div class="book-meta">
+          <h2>Instant Digital Edition</h2>
+          <p>
+            Zero shipping wait. Complete your ₹199 UPI payment and the PDF download button unlocks right on this page.
+          </p>
+          <div class="specs">
+            <span class="spec-chip">84 Pages</span>
+            <span class="spec-chip">7 Actionable Chapters</span>
+            <span class="spec-chip">India UPI Case Studies</span>
+            <span class="spec-chip">Lifetime Access</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapters">
+        <h3>What's Inside This ₹199 E-Book</h3>
+        <ul class="chapter-list">
+          <li><span class="check-icon">✓</span><span><strong>Chapter 1 — Niche Validation:</strong> Finding ₹199–₹999 problems Indian buyers happily pay for.</span></li>
+          <li><span class="check-icon">✓</span><span><strong>Chapter 2 — High-Converting Landing Pages:</strong> Single-page store layouts built for mobile UPI users.</span></li>
+          <li><span class="check-icon">✓</span><span><strong>Chapter 3 — UPI Checkout Architecture:</strong> Server-verified orders, signature checks, and webhook idempotency.</span></li>
+          <li><span class="check-icon">✓</span><span><strong>Chapter 4 — Instant Fulfilment:</strong> Gated PDF delivery without exposing secrets in browser code.</span></li>
+          <li><span class="check-icon">✓</span><span><strong>Chapter 5 — Distribution & Launch:</strong> Turning Reels, X threads, and WhatsApp communities into daily sales.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Right Column: Cart & OpenPay UPI Checkout -->
+    <aside class="checkout-card">
+      <div class="price-row">
+        <div class="price-main">
+          <span class="price-now">₹199</span>
+          <span class="price-mrp">₹499</span>
+        </div>
+        <span class="discount-badge">60% OFF TODAY</span>
+      </div>
+
+      <div class="cart-summary">
+        <div class="cart-line">
+          <span>The UPI-First Digital Creator Playbook (PDF)</span>
+          <span>₹199</span>
+        </div>
+        <div class="cart-line">
+          <span>Instant Digital Delivery</span>
+          <span>FREE</span>
+        </div>
+        <div class="cart-line">
+          <span>Total Payable</span>
+          <span>₹199.00</span>
+        </div>
+      </div>
+
+      <form id="checkoutForm" novalidate>
+        <div class="form-group">
+          <label for="customerName">Full Name</label>
+          <input
+            id="customerName"
+            name="customerName"
+            type="text"
+            placeholder="e.g. Aarav Sharma"
+            autocomplete="name"
+            required
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="customerPhone">WhatsApp / Phone Number</label>
+          <input
+            id="customerPhone"
+            name="customerPhone"
+            type="tel"
+            inputmode="numeric"
+            maxlength="12"
+            placeholder="e.g. 9876543210"
+            autocomplete="tel"
+            required
+          />
+        </div>
+
+        <button id="payBtn" type="submit" class="btn btn-upi">
+          <span>Pay ₹199 with UPI</span>
+        </button>
+      </form>
+
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+      <!-- Locked / Unlocked PDF Vault -->
+      <div id="downloadVault" class="download-vault">
+        <div class="vault-header">
+          <span class="vault-title">
+            <span id="vaultIcon">🔒</span>
+            <span>E-Book PDF Download</span>
+          </span>
+          <span id="vaultState" class="vault-state">Locked</span>
+        </div>
+        <p id="vaultDesc" class="vault-desc">
+          Complete the ₹199 OpenPay UPI payment above. Once verified, your PDF download button unlocks automatically here.
+        </p>
+
+        <button id="lockedDownloadBtn" type="button" class="btn btn-download-locked" disabled>
+          🔒 Download PDF (Locked until Payment)
+        </button>
+
+        <a
+          id="unlockedDownloadLink"
+          href="#"
+          class="btn btn-download-unlocked"
+          style="display: none;"
+          download
+        >
+          ⬇ Download E-Book PDF Now
+        </a>
+
+        <div id="orderReceipt" class="order-receipt" style="display: none;"></div>
+        <button id="resetPurchaseBtn" type="button" class="reset-link" style="display: none;">
+          Buy another copy / Reset session
+        </button>
+      </div>
+
+      <div class="trust-row">
+        <span>⚡ Powered by OpenPay UPI</span>
+        <span>🔐 Server-Verified</span>
+        <span>📄 Instant PDF</span>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <div class="container">
+      © 2026 CreatorPress Store · Secure UPI Checkout via OpenPay
+    </div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "openpay_ebook_unlock_v1";
+
+    const checkoutForm = document.getElementById("checkoutForm");
+    const customerNameInput = document.getElementById("customerName");
+    const customerPhoneInput = document.getElementById("customerPhone");
+    const payBtn = document.getElementById("payBtn");
+    const statusBanner = document.getElementById("statusBanner");
+
+    const downloadVault = document.getElementById("downloadVault");
+    const vaultIcon = document.getElementById("vaultIcon");
+    const vaultState = document.getElementById("vaultState");
+    const vaultDesc = document.getElementById("vaultDesc");
+    const lockedDownloadBtn = document.getElementById("lockedDownloadBtn");
+    const unlockedDownloadLink = document.getElementById("unlockedDownloadLink");
+    const orderReceipt = document.getElementById("orderReceipt");
+    const resetPurchaseBtn = document.getElementById("resetPurchaseBtn");
+
+    function showStatus(message, type) {
+      statusBanner.textContent = message;
+      statusBanner.className = `status-banner show ${type}`;
+    }
+
+    function clearStatus() {
+      statusBanner.className = "status-banner";
+      statusBanner.textContent = "";
+    }
+
+    function unlockDownloadUI(data) {
+      downloadVault.classList.add("unlocked");
+      vaultIcon.textContent = "🔓";
+      vaultState.textContent = "Unlocked";
+      vaultDesc.textContent = "Payment verified! Click below to download your E-Book PDF.";
+
+      lockedDownloadBtn.style.display = "none";
+      unlockedDownloadLink.href = data.downloadUrl;
+      unlockedDownloadLink.style.display = "inline-flex";
+
+      orderReceipt.textContent = `Order ID: ${data.orderId} · Payment ID: ${data.paymentId}`;
+      orderReceipt.style.display = "block";
+      resetPurchaseBtn.style.display = "inline-block";
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          orderId: data.orderId,
+          paymentId: data.paymentId,
+          downloadToken: data.downloadToken,
+          downloadUrl: data.downloadUrl,
+        }));
+      } catch (_) {}
+    }
+
+    function resetUnlockUI() {
+      downloadVault.classList.remove("unlocked");
+      vaultIcon.textContent = "🔒";
+      vaultState.textContent = "Locked";
+      vaultDesc.textContent =
+        "Complete the ₹199 OpenPay UPI payment above. Once verified, your PDF download button unlocks automatically here.";
+
+      lockedDownloadBtn.style.display = "inline-flex";
+      unlockedDownloadLink.href = "#";
+      unlockedDownloadLink.style.display = "none";
+      orderReceipt.style.display = "none";
+      resetPurchaseBtn.style.display = "none";
+      clearStatus();
+
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    // Restore unlocked PDF state if user refreshes after paying
+    (async function restorePurchaseIfPaid() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (!saved || !saved.orderId || !saved.paymentId) return;
+
+        const qs = new URLSearchParams({ paymentId: saved.paymentId });
+        if (saved.downloadToken) qs.set("token", saved.downloadToken);
+
+        const res = await fetch(
+          `/api/orders/${encodeURIComponent(saved.orderId)}/status?${qs.toString()}`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.verified === true && data.downloadUrl) {
+          unlockDownloadUI({
+            orderId: data.orderId,
+            paymentId: saved.paymentId,
+            downloadToken: data.downloadToken || saved.downloadToken,
+            downloadUrl: data.downloadUrl,
+          });
+        }
+      } catch (_) {}
+    })();
+
+    resetPurchaseBtn.addEventListener("click", resetUnlockUI);
+
+    checkoutForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearStatus();
+
+      const customerName = customerNameInput.value.trim();
+      const customerPhone = customerPhoneInput.value.replace(/\D/g, "");
+
+      if (customerName.length < 2) {
+        showStatus("Please enter your full name before proceeding.", "error");
+        customerNameInput.focus();
+        return;
+      }
+
+      if (customerPhone.length < 10) {
+        showStatus("Please enter a valid 10-digit phone number.", "error");
+        customerPhoneInput.focus();
+        return;
+      }
+
+      if (!window.OpenPay || typeof window.OpenPay.open !== "function") {
+        showStatus("OpenPay SDK failed to load. Please check your internet connection and refresh.", "error");
+        return;
+      }
+
+      payBtn.disabled = true;
+      payBtn.textContent = "Creating UPI Order...";
+
+      try {
+        // 1. Create order strictly on backend (total ₹199 calculated server-side)
+        const orderRes = await fetch("/api/checkout/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            items: [{ productId: "ebook-199", quantity: 1 }],
+            customerName,
+            customerPhone,
+          }),
+        });
+
+        const session = await orderRes.json();
+        if (!orderRes.ok || !session.paymentId || !session.clientToken) {
+          throw new Error(session.error || "Could not create OpenPay checkout session.");
+        }
+
+        showStatus("Opening OpenPay UPI Checkout...", "info");
+
+        // 2. Open Razorpay-style OpenPay UPI modal
+        window.OpenPay.open({
+          paymentId: session.paymentId,
+          clientToken: session.clientToken,
+          onSuccess: async (res) => {
+            showStatus("Payment completed! Verifying signature on server...", "info");
+            try {
+              // 3. Verify payment on backend
+              const verifyRes = await fetch("/api/checkout/verify", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(res),
+              });
+              const verifyData = await verifyRes.json();
+
+              if (!verifyRes.ok || verifyData.verified !== true) {
+                throw new Error(verifyData.error || "Payment could not be verified.");
+              }
+
+              showStatus("Payment verified! Your E-Book PDF download is now unlocked.", "success");
+              unlockDownloadUI(verifyData);
+            } catch (verifyErr) {
+              showStatus(verifyErr.message || "Verification error. Please contact support.", "error");
+            } finally {
+              payBtn.disabled = false;
+              payBtn.textContent = "Pay ₹199 with UPI";
+            }
+          },
+          onError: (err) => {
+            showStatus(err?.message || "Payment failed or was cancelled.", "error");
+            payBtn.disabled = false;
+            payBtn.textContent = "Pay ₹199 with UPI";
+          },
+          onClose: () => {
+            payBtn.disabled = false;
+            payBtn.textContent = "Pay ₹199 with UPI";
+          },
+        });
+      } catch (err) {
+        showStatus(err.message || "Unable to initiate payment.", "error");
+        payBtn.disabled = false;
+        payBtn.textContent = "Pay ₹199 with UPI";
+      }
+    });
+  </script>
+</body>
+</html>
