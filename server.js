@@ -8,7 +8,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 const OPENPAY_BASE_URL = "https://openwa-pay.onrender.com";
-const APP_SLUG = "mostboy";
+const APP_SLUG = "sushil";
 const OPENPAY_API_KEY = process.env.OPENPAY_API_KEY || "";
 const OPENPAY_WEBHOOK_SECRET = process.env.OPENPAY_WEBHOOK_SECRET || "";
 
@@ -197,7 +197,7 @@ app.get("/api/product", (_req, res) => {
 /**
  * 1. Backend Route: POST /api/checkout/create-order
  * - Strictly calculates cart total on the backend from product prices.
- * - Calls POST https://openwa-pay.onrender.com/api/v1/apps/mostboy/payments/create
+ * - Calls POST https://openwa-pay.onrender.com/api/v1/apps/sushil/payments/create
  * - Returns { paymentId, clientToken, orderId, amount } (NEVER exposes OPENPAY_API_KEY).
  */
 app.post("/api/checkout/create-order", async (req, res) => {
@@ -297,7 +297,7 @@ app.post("/api/checkout/create-order", async (req, res) => {
 
 /**
  * 3. Backend Route: POST /api/checkout/verify
- * - Calls POST https://openwa-pay.onrender.com/api/v1/apps/mostboy/payments/${paymentId}/verify
+ * - Calls POST https://openwa-pay.onrender.com/api/v1/apps/sushil/payments/${paymentId}/verify
  * - Only marks the order PAID if response.verified === true.
  */
 app.post("/api/checkout/verify", async (req, res) => {
