@@ -21,7 +21,7 @@ const PRODUCTS = {
     id: "ebook-199",
     title: "The UPI-First Digital Creator Playbook",
     subtitle: "Build, Launch & Monetize Digital Products in India",
-    price: 199,
+    price: 1,
     currency: "INR",
     pages: 84,
     format: "PDF (Instant Download)",
