@@ -45,30 +45,16 @@ function getSigningSecret() {
   return secret;
 }
 
-/**
- * Create a stateless HMAC-SHA256 signed download token so PDF downloads work
- * seamlessly across Vercel serverless instances without requiring a database.
- */
-function createDownloadToken(orderId, paymentId) {
-  const payload = Buffer.from(
-    JSON.stringify({
-      orderId,
-      paymentId: paymentId || null,
-      status: "PAID",
-      iat: Date.now(),
-    }),
-    "utf8"
-  ).toString("base64url");
-
+function signStatelessToken(payloadObj) {
+  const payload = Buffer.from(JSON.stringify(payloadObj), "utf8").toString("base64url");
   const sig = crypto
     .createHmac("sha256", getSigningSecret())
     .update(payload)
     .digest("base64url");
-
   return `${payload}.${sig}`;
 }
 
-function verifyDownloadToken(token, expectedOrderId) {
+function verifyStatelessToken(token) {
   if (!token || typeof token !== "string" || !token.includes(".")) {
     return null;
   }
@@ -87,13 +73,66 @@ function verifyDownloadToken(token, expectedOrderId) {
   }
 
   try {
-    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    if (decoded.status !== "PAID") return null;
-    if (expectedOrderId && decoded.orderId !== expectedOrderId) return null;
-    return decoded;
+    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
   } catch {
     return null;
   }
+}
+
+/**
+ * Create a stateless HMAC-SHA256 signed download token so PDF downloads work
+ * seamlessly across Vercel serverless instances without requiring a database.
+ */
+function createDownloadToken(orderId, paymentId) {
+  return signStatelessToken({
+    purpose: "download",
+    orderId,
+    paymentId: paymentId || null,
+    status: "PAID",
+    iat: Date.now(),
+  });
+}
+
+function verifyDownloadToken(token, expectedOrderId) {
+  const decoded = verifyStatelessToken(token);
+  if (!decoded || decoded.status !== "PAID") return null;
+  if (decoded.purpose && decoded.purpose !== "download") return null;
+  if (expectedOrderId && decoded.orderId !== expectedOrderId) return null;
+  return decoded;
+}
+
+/**
+ * Normalize Indian mobile input to 12-digit 91XXXXXXXXXX format expected by OpenPay WhatsApp OTP.
+ */
+function normalizeWhatsAppPhone(input) {
+  const digits = String(input || "").replace(/\D/g, "");
+  if (/^[6-9]\d{9}$/.test(digits)) return `91${digits}`;
+  if (/^91[6-9]\d{9}$/.test(digits)) return digits;
+  if (/^\d{10,12}$/.test(digits)) return digits.length === 10 ? `91${digits}` : digits;
+  return "";
+}
+
+function createOtpToken(phone) {
+  return signStatelessToken({
+    purpose: "otp",
+    phone,
+    verified: true,
+    exp: Date.now() + 30 * 60 * 1000,
+  });
+}
+
+function verifyOtpToken(token, expectedPhone) {
+  const decoded = verifyStatelessToken(token);
+  if (!decoded || decoded.purpose !== "otp" || decoded.verified !== true) return null;
+  if (!decoded.exp || Date.now() > decoded.exp) return null;
+  if (expectedPhone && decoded.phone !== expectedPhone) return null;
+  return decoded;
+}
+
+function getConfiguredApiKey() {
+  const apiKey = process.env.OPENPAY_API_KEY || "";
+  if (!apiKey || apiKey.includes("your_api_key")) return "";
+  return apiKey;
 }
 
 function safeTimingEqualHex(a, b) {
@@ -195,29 +234,146 @@ app.get("/api/product", (_req, res) => {
 });
 
 /**
+ * WhatsApp OTP Step 1: POST /api/otp/send
+ * Calls POST https://openwa-pay.onrender.com/api/v1/apps/sushil/send-otp
+ */
+app.post("/api/otp/send", async (req, res) => {
+  try {
+    const apiKey = getConfiguredApiKey();
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "Server OPENPAY_API_KEY is missing. Add your wa_live_... key in environment variables.",
+      });
+    }
+
+    const phone = normalizeWhatsAppPhone(req.body?.phone);
+    if (!phone) {
+      return res.status(400).json({ error: "Please enter a valid 10-digit WhatsApp mobile number." });
+    }
+
+    const otpRes = await fetch(
+      `${OPENPAY_BASE_URL}/api/v1/apps/${APP_SLUG}/send-otp`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+        },
+        body: JSON.stringify({ phone }),
+      }
+    );
+
+    const otpData = await otpRes.json().catch(() => ({}));
+    if (!otpRes.ok || otpData.ok === false || otpData.success === false) {
+      console.error("[OpenPay Send OTP Error]", otpRes.status, otpData);
+      return res.status(otpRes.status >= 400 ? otpRes.status : 502).json({
+        error: otpData.message || otpData.error || "Failed to send WhatsApp OTP.",
+      });
+    }
+
+    return res.json({
+      ok: true,
+      phone,
+      message: otpData.message || "OTP sent to your WhatsApp number.",
+    });
+  } catch (err) {
+    console.error("[Send OTP Error]", err);
+    return res.status(500).json({ error: "Internal server error sending WhatsApp OTP." });
+  }
+});
+
+/**
+ * WhatsApp OTP Step 2: POST /api/otp/verify
+ * Calls POST https://openwa-pay.onrender.com/api/v1/apps/sushil/verify-otp
+ */
+app.post("/api/otp/verify", async (req, res) => {
+  try {
+    const apiKey = getConfiguredApiKey();
+    if (!apiKey) {
+      return res.status(500).json({
+        verified: false,
+        error: "Server OPENPAY_API_KEY is missing.",
+      });
+    }
+
+    const phone = normalizeWhatsAppPhone(req.body?.phone);
+    const otp = String(req.body?.otp || "").replace(/\D/g, "");
+
+    if (!phone) {
+      return res.status(400).json({ verified: false, error: "Invalid phone number." });
+    }
+    if (otp.length < 4 || otp.length > 8) {
+      return res.status(400).json({ verified: false, error: "Please enter the valid OTP received on WhatsApp." });
+    }
+
+    const verifyRes = await fetch(
+      `${OPENPAY_BASE_URL}/api/v1/apps/${APP_SLUG}/verify-otp`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+        },
+        body: JSON.stringify({ phone, otp }),
+      }
+    );
+
+    const verifyData = await verifyRes.json().catch(() => ({}));
+    const isVerified =
+      verifyRes.ok &&
+      verifyData.verified !== false &&
+      verifyData.ok !== false &&
+      verifyData.success !== false;
+
+    if (!isVerified) {
+      console.warn("[OpenPay Verify OTP Failed]", verifyRes.status, verifyData);
+      return res.status(400).json({
+        verified: false,
+        error: verifyData.message || verifyData.error || "Invalid or expired WhatsApp OTP.",
+      });
+    }
+
+    return res.json({
+      verified: true,
+      phone,
+      otpToken: createOtpToken(phone),
+    });
+  } catch (err) {
+    console.error("[Verify OTP Error]", err);
+    return res.status(500).json({ verified: false, error: "Internal server error verifying WhatsApp OTP." });
+  }
+});
+
+/**
  * 1. Backend Route: POST /api/checkout/create-order
+ * - Requires verified WhatsApp OTP token (otpToken) matching customerPhone.
  * - Strictly calculates cart total on the backend from product prices.
  * - Calls POST https://openwa-pay.onrender.com/api/v1/apps/sushil/payments/create
  * - Returns { paymentId, clientToken, orderId, amount } (NEVER exposes OPENPAY_API_KEY).
  */
 app.post("/api/checkout/create-order", async (req, res) => {
   try {
-    const apiKey = process.env.OPENPAY_API_KEY || "";
-    if (!apiKey || apiKey.includes("your_api_key")) {
+    const apiKey = getConfiguredApiKey();
+    if (!apiKey) {
       return res.status(500).json({
         error: "Server OPENPAY_API_KEY is missing. Add your wa_live_... key in environment variables.",
       });
     }
 
-    const { items, customerName, customerPhone } = req.body || {};
+    const { items, customerName, customerPhone, otpToken } = req.body || {};
     const cleanName = String(customerName || "").trim();
-    const cleanPhone = String(customerPhone || "").replace(/\D/g, "");
+    const cleanPhone = normalizeWhatsAppPhone(customerPhone);
 
     if (cleanName.length < 2) {
       return res.status(400).json({ error: "Please enter your full name (at least 2 characters)." });
     }
-    if (!/^[6-9]\d{9}$/.test(cleanPhone) && !/^\d{10,12}$/.test(cleanPhone)) {
+    if (!cleanPhone) {
       return res.status(400).json({ error: "Please enter a valid 10-digit mobile number." });
+    }
+    if (!verifyOtpToken(otpToken, cleanPhone)) {
+      return res.status(403).json({
+        error: "Please verify your WhatsApp number with OTP before proceeding to UPI payment.",
+      });
     }
 
     // Strict backend cart calculation (ignores any client-submitted price/amount)
