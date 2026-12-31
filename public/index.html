@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The UPI-First Digital Creator Playbook — ₹199 E-Book Store</title>
+  <title>The UPI-First Digital Creator Playbook — ₹1 E-Book Store</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet" />
@@ -567,7 +567,7 @@
         <div class="book-meta">
           <h2>Instant Digital Edition</h2>
           <p>
-            Zero shipping wait. Complete your ₹199 UPI payment and the PDF download button unlocks right on this page.
+            Zero shipping wait. Complete your ₹1 UPI payment and the PDF download button unlocks right on this page.
           </p>
           <div class="specs">
             <span class="spec-chip">84 Pages</span>
@@ -579,9 +579,9 @@
       </div>
 
       <div class="chapters">
-        <h3>What's Inside This ₹199 E-Book</h3>
+        <h3>What's Inside This ₹1 E-Book</h3>
         <ul class="chapter-list">
-          <li><span class="check-icon">✓</span><span><strong>Chapter 1 — Niche Validation:</strong> Finding ₹199–₹999 problems Indian buyers happily pay for.</span></li>
+          <li><span class="check-icon">✓</span><span><strong>Chapter 1 — Niche Validation:</strong> Finding ₹1–₹999 problems Indian buyers happily pay for.</span></li>
           <li><span class="check-icon">✓</span><span><strong>Chapter 2 — High-Converting Landing Pages:</strong> Single-page store layouts built for mobile UPI users.</span></li>
           <li><span class="check-icon">✓</span><span><strong>Chapter 3 — UPI Checkout Architecture:</strong> Server-verified orders, signature checks, and webhook idempotency.</span></li>
           <li><span class="check-icon">✓</span><span><strong>Chapter 4 — Instant Fulfilment:</strong> Gated PDF delivery without exposing secrets in browser code.</span></li>
@@ -594,16 +594,16 @@
     <aside class="checkout-card">
       <div class="price-row">
         <div class="price-main">
-          <span class="price-now">₹199</span>
-          <span class="price-mrp">₹499</span>
+          <span class="price-now">₹1</span>
+          <span class="price-mrp">₹199</span>
         </div>
-        <span class="discount-badge">60% OFF TODAY</span>
+        <span class="discount-badge">99% OFF TODAY</span>
       </div>
 
       <div class="cart-summary">
         <div class="cart-line">
           <span>The UPI-First Digital Creator Playbook (PDF)</span>
-          <span>₹199</span>
+          <span>₹1</span>
         </div>
         <div class="cart-line">
           <span>Instant Digital Delivery</span>
@@ -611,7 +611,7 @@
         </div>
         <div class="cart-line">
           <span>Total Payable</span>
-          <span>₹199.00</span>
+          <span>₹1.00</span>
         </div>
       </div>
 
@@ -643,7 +643,7 @@
         </div>
 
         <button id="payBtn" type="submit" class="btn btn-upi">
-          <span>Pay ₹199 with UPI</span>
+          <span>Pay ₹1 with UPI</span>
         </button>
       </form>
 
@@ -659,7 +659,7 @@
           <span id="vaultState" class="vault-state">Locked</span>
         </div>
         <p id="vaultDesc" class="vault-desc">
-          Complete the ₹199 OpenPay UPI payment above. Once verified, your PDF download button unlocks automatically here.
+          Complete the ₹1 OpenPay UPI payment above. Once verified, your PDF download button unlocks automatically here.
         </p>
 
         <button id="lockedDownloadBtn" type="button" class="btn btn-download-locked" disabled>
@@ -753,7 +753,7 @@
       vaultIcon.textContent = "🔒";
       vaultState.textContent = "Locked";
       vaultDesc.textContent =
-        "Complete the ₹199 OpenPay UPI payment above. Once verified, your PDF download button unlocks automatically here.";
+        "Complete the ₹1 OpenPay UPI payment above. Once verified, your PDF download button unlocks automatically here.";
 
       lockedDownloadBtn.style.display = "inline-flex";
       unlockedDownloadLink.href = "#";
@@ -822,7 +822,7 @@
       payBtn.textContent = "Creating UPI Order...";
 
       try {
-        // 1. Create order strictly on backend (total ₹199 calculated server-side)
+        // 1. Create order strictly on backend (total ₹1 calculated server-side)
         const orderRes = await fetch("/api/checkout/create-order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -865,23 +865,23 @@
               showStatus(verifyErr.message || "Verification error. Please contact support.", "error");
             } finally {
               payBtn.disabled = false;
-              payBtn.textContent = "Pay ₹199 with UPI";
+              payBtn.textContent = "Pay ₹1 with UPI";
             }
           },
           onError: (err) => {
             showStatus(err?.message || "Payment failed or was cancelled.", "error");
             payBtn.disabled = false;
-            payBtn.textContent = "Pay ₹199 with UPI";
+            payBtn.textContent = "Pay ₹1 with UPI";
           },
           onClose: () => {
             payBtn.disabled = false;
-            payBtn.textContent = "Pay ₹199 with UPI";
+            payBtn.textContent = "Pay ₹1 with UPI";
           },
         });
       } catch (err) {
         showStatus(err.message || "Unable to initiate payment.", "error");
         payBtn.disabled = false;
-        payBtn.textContent = "Pay ₹199 with UPI";
+        payBtn.textContent = "Pay ₹1 with UPI";
       }
     });
   </script>
