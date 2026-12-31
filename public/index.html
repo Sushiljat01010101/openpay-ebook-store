@@ -527,6 +527,82 @@
       display: inline-block;
     }
 
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .inline-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .btn-secondary {
+      width: auto;
+      white-space: nowrap;
+      padding: 0 14px;
+      background: var(--surface-alt);
+      color: var(--ink);
+      border: 1.5px solid var(--border);
+      font-size: 0.86rem;
+      border-radius: 11px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e7e4dc;
+    }
+
+    .otp-box {
+      background: #f5f8ff;
+      border: 1px solid #d7e3ff;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .otp-box.show {
+      display: block;
+    }
+
+    .otp-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .inline-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .verified-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--accent-soft);
+      color: #0b6e3d;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .verified-pill.show {
+      display: flex;
+    }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 24px 0;
@@ -630,20 +706,51 @@
 
         <div class="form-group">
           <label for="customerPhone">WhatsApp / Phone Number</label>
-          <input
-            id="customerPhone"
-            name="customerPhone"
-            type="tel"
-            inputmode="numeric"
-            maxlength="12"
-            placeholder="e.g. 9876543210"
-            autocomplete="tel"
-            required
-          />
+          <div class="inline-row">
+            <input
+              id="customerPhone"
+              name="customerPhone"
+              type="tel"
+              inputmode="numeric"
+              maxlength="12"
+              placeholder="e.g. 9876543210"
+              autocomplete="tel"
+              required
+            />
+            <button id="sendOtpBtn" type="button" class="btn btn-secondary">
+              Send OTP
+            </button>
+          </div>
         </div>
 
-        <button id="payBtn" type="submit" class="btn btn-upi">
-          <span>Pay ₹1 with UPI</span>
+        <div id="otpBox" class="otp-box">
+          <label for="otpInput">Enter WhatsApp OTP</label>
+          <div class="inline-row">
+            <input
+              id="otpInput"
+              type="text"
+              inputmode="numeric"
+              maxlength="8"
+              placeholder="6-digit OTP"
+              autocomplete="one-time-code"
+            />
+            <button id="verifyOtpBtn" type="button" class="btn btn-secondary">
+              Verify OTP
+            </button>
+          </div>
+          <div class="otp-meta">
+            <span>OTP sent to your WhatsApp</span>
+            <button id="resendOtpBtn" type="button" class="inline-link">Resend OTP</button>
+          </div>
+        </div>
+
+        <div id="verifiedPill" class="verified-pill">
+          <span id="verifiedText">✓ WhatsApp Verified</span>
+          <button id="changePhoneBtn" type="button" class="inline-link">Change</button>
+        </div>
+
+        <button id="payBtn" type="submit" class="btn btn-upi" disabled>
+          <span>Verify WhatsApp OTP to Pay ₹1</span>
         </button>
       </form>
 
@@ -702,8 +809,19 @@
     const checkoutForm = document.getElementById("checkoutForm");
     const customerNameInput = document.getElementById("customerName");
     const customerPhoneInput = document.getElementById("customerPhone");
+    const sendOtpBtn = document.getElementById("sendOtpBtn");
+    const otpBox = document.getElementById("otpBox");
+    const otpInput = document.getElementById("otpInput");
+    const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+    const resendOtpBtn = document.getElementById("resendOtpBtn");
+    const verifiedPill = document.getElementById("verifiedPill");
+    const verifiedText = document.getElementById("verifiedText");
+    const changePhoneBtn = document.getElementById("changePhoneBtn");
     const payBtn = document.getElementById("payBtn");
     const statusBanner = document.getElementById("statusBanner");
+
+    let verifiedOtpToken = "";
+    let verifiedPhone = "";
 
     const downloadVault = document.getElementById("downloadVault");
     const vaultIcon = document.getElementById("vaultIcon");
@@ -792,7 +910,116 @@
       } catch (_) {}
     })();
 
-    resetPurchaseBtn.addEventListener("click", resetUnlockUI);
+    function setOtpVerifiedState(isVerified, phone, token) {
+      if (isVerified) {
+        verifiedOtpToken = token;
+        verifiedPhone = phone;
+        customerPhoneInput.readOnly = true;
+        sendOtpBtn.style.display = "none";
+        otpBox.classList.remove("show");
+        verifiedPill.classList.add("show");
+        verifiedText.textContent = `✓ WhatsApp Verified (${phone})`;
+        payBtn.disabled = false;
+        payBtn.textContent = "Pay ₹1 with UPI";
+      } else {
+        verifiedOtpToken = "";
+        verifiedPhone = "";
+        customerPhoneInput.readOnly = false;
+        sendOtpBtn.style.display = "inline-flex";
+        sendOtpBtn.disabled = false;
+        sendOtpBtn.textContent = "Send OTP";
+        otpInput.value = "";
+        otpBox.classList.remove("show");
+        verifiedPill.classList.remove("show");
+        payBtn.disabled = true;
+        payBtn.textContent = "Verify WhatsApp OTP to Pay ₹1";
+      }
+    }
+
+    async function handleSendOtp() {
+      clearStatus();
+      const rawPhone = customerPhoneInput.value.replace(/\D/g, "");
+      if (rawPhone.length < 10) {
+        showStatus("Please enter a valid 10-digit WhatsApp number first.", "error");
+        customerPhoneInput.focus();
+        return;
+      }
+
+      sendOtpBtn.disabled = true;
+      sendOtpBtn.textContent = "Sending...";
+      resendOtpBtn.disabled = true;
+
+      try {
+        const res = await fetch("/api/otp/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone: rawPhone }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "Could not send WhatsApp OTP.");
+        }
+
+        otpBox.classList.add("show");
+        otpInput.focus();
+        showStatus("OTP sent to your WhatsApp! Enter it below to verify.", "info");
+      } catch (err) {
+        showStatus(err.message || "Failed to send WhatsApp OTP.", "error");
+      } finally {
+        sendOtpBtn.disabled = false;
+        sendOtpBtn.textContent = "Send OTP";
+        resendOtpBtn.disabled = false;
+      }
+    }
+
+    async function handleVerifyOtp() {
+      clearStatus();
+      const rawPhone = customerPhoneInput.value.replace(/\D/g, "");
+      const otp = otpInput.value.replace(/\D/g, "");
+
+      if (otp.length < 4) {
+        showStatus("Please enter the WhatsApp OTP you received.", "error");
+        otpInput.focus();
+        return;
+      }
+
+      verifyOtpBtn.disabled = true;
+      verifyOtpBtn.textContent = "Verifying...";
+
+      try {
+        const res = await fetch("/api/otp/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ phone: rawPhone, otp }),
+        });
+        const data = await res.json();
+        if (!res.ok || data.verified !== true || !data.otpToken) {
+          throw new Error(data.error || "OTP verification failed.");
+        }
+
+        setOtpVerifiedState(true, data.phone, data.otpToken);
+        showStatus("WhatsApp verified! Click 'Pay ₹1 with UPI' to complete checkout.", "success");
+      } catch (err) {
+        showStatus(err.message || "Invalid OTP.", "error");
+      } finally {
+        verifyOtpBtn.disabled = false;
+        verifyOtpBtn.textContent = "Verify OTP";
+      }
+    }
+
+    sendOtpBtn.addEventListener("click", handleSendOtp);
+    resendOtpBtn.addEventListener("click", handleSendOtp);
+    verifyOtpBtn.addEventListener("click", handleVerifyOtp);
+    changePhoneBtn.addEventListener("click", () => {
+      setOtpVerifiedState(false);
+      clearStatus();
+      customerPhoneInput.focus();
+    });
+
+    resetPurchaseBtn.addEventListener("click", () => {
+      resetUnlockUI();
+      setOtpVerifiedState(false);
+    });
 
     checkoutForm.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -807,9 +1034,13 @@
         return;
       }
 
-      if (customerPhone.length < 10) {
-        showStatus("Please enter a valid 10-digit phone number.", "error");
-        customerPhoneInput.focus();
+      if (!verifiedOtpToken) {
+        showStatus("Please verify your WhatsApp number with OTP first.", "error");
+        if (customerPhone.length < 10) {
+          customerPhoneInput.focus();
+        } else {
+          sendOtpBtn.focus();
+        }
         return;
       }
 
@@ -829,7 +1060,8 @@
           body: JSON.stringify({
             items: [{ productId: "ebook-199", quantity: 1 }],
             customerName,
-            customerPhone,
+            customerPhone: verifiedPhone || customerPhone,
+            otpToken: verifiedOtpToken,
           }),
         });
 
